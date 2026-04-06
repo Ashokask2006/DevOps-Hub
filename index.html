@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Agile & DevOps Tools Hub | Explore the best tools</title>
+  <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- custom configuration for tailwind & dark mode -->
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s;
+    }
+    body {
+      transition: background 0.25s ease, color 0.2s;
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+    }
+    .filter-chip-active {
+      background-color: #3b82f6;
+      color: white;
+      box-shadow: 0 2px 6px rgba(59,130,246,0.3);
+    }
+    .filter-chip-inactive {
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    .dark .filter-chip-inactive {
+      background-color: #334155;
+      color: #e2e8f0;
+    }
+    .heart-active {
+      color: #ef4444;
+    }
+    .heart-inactive {
+      color: #94a3b8;
+    }
+    .dark .heart-inactive {
+      color: #64748b;
+    }
+    /* smooth fade animations */
+    .fade-in {
+      animation: fadeIn 0.3s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    .grid-container {
+      animation: fadeIn 0.25s ease;
+    }
+    .btn-ripple:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors">
+
+  <!-- NAVIGATION BAR -->
+  <nav class="sticky top-0 z-30 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <!-- logo + brand -->
+        <div class="flex items-center space-x-2">
+          <i class="fas fa-code-branch text-blue-600 dark:text-blue-400 text-2xl"></i>
+          <span class="font-bold text-xl tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">DevOps Hub</span>
+        </div>
+        <!-- desktop nav links + dark mode -->
+        <div class="flex items-center gap-3 sm:gap-5">
+          <button id="homeNavBtn" class="text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition flex items-center gap-1"><i class="fas fa-home"></i><span class="hidden sm:inline"> Home</span></button>
+          <button id="favoritesNavBtn" class="text-gray-700 dark:text-gray-200 hover:text-red-500 dark:hover:text-red-400 transition flex items-center gap-1"><i class="fas fa-heart"></i><span class="hidden sm:inline"> Favorites</span></button>
+          <button id="darkModeToggle" class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-yellow-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition"><i id="darkIcon" class="fas fa-moon"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- VIEW: TOOLS LIST (default) -->
+    <div id="listView">
+      <!-- Header & filters -->
+      <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h1 class="text-2xl md:text-3xl font-bold flex items-center gap-2"><i class="fas fa-toolbox text-blue-500"></i> Agile & DevOps Tools</h1>
+        <div class="flex flex-wrap gap-2">
+          <span class="text-sm bg-gray-200 dark:bg-gray-700 rounded-full px-3 py-1"><span id="resultCount">0</span> tools</span>
+        </div>
+      </div>
+      
+      <!-- search & filter bar -->
+      <div class="flex flex-col md:flex-row gap-4 mb-6">
+        <div class="relative flex-1">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input type="text" id="searchInput" placeholder="Search by tool name..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-blue-500 outline-none transition">
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <button id="clearFiltersBtn" class="px-4 py-2 text-sm rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition"><i class="fas fa-eraser"></i> Clear</button>
+        </div>
+      </div>
+
+      <!-- category filter chips -->
+      <div class="flex flex-wrap gap-2 mb-8" id="categoryFiltersContainer">
+        <!-- dynamic chips injected here -->
+      </div>
+
+      <!-- tools grid -->
+      <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 fade-in">
+        <!-- cards rendered by JS -->
+      </div>
+      <div id="noResultsMsg" class="text-center py-12 hidden">
+        <i class="fas fa-search text-5xl text-gray-400 mb-3"></i>
+        <p class="text-gray-500 dark:text-gray-400">No tools match your criteria. Try different filters 🔧</p>
+      </div>
+    </div>
+
+    <!-- VIEW: DETAIL (hidden initially) -->
+    <div id="detailView" class="hidden fade-in">
+      <button id="backToListBtn" class="mb-6 inline-flex items-center gap-2 px-5 py-2.5 bg-gray-200 dark:bg-gray-700 rounded-xl hover:bg-gray-300 dark:hover:bg-gray-600 transition font-medium"><i class="fas fa-arrow-left"></i> Back to Tools</button>
+      <div id="detailContent" class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 md:p-8">
+        <!-- dynamic detail injected -->
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ----------------------------- TOOLS DATABASE (JSON) ---------------------------------
+    const toolsData = [
+      { id: 1, name: "Jenkins", logoIcon: "fab fa-jenkins", category: "CI/CD", shortDesc: "Open-source automation server for CI/CD pipelines.", fullDesc: "Jenkins is the leading open-source automation server that provides hundreds of plugins to support building, deploying, and automating any project.", websiteUrl: "https://jenkins.io", officialUrl: "https://jenkins.io" },
+      { id: 2, name: "Docker", logoIcon: "fab fa-docker", category: "Containerization", shortDesc: "Platform for developing, shipping, and running containers.", fullDesc: "Docker revolutionizes software delivery by packaging applications into containers, ensuring consistency across environments and simplifying DevOps workflows.", websiteUrl: "https://docker.com", officialUrl: "https://docker.com" },
+      { id: 3, name: "Kubernetes", logoIcon: "fas fa-cubes", category: "Containerization", shortDesc: "Container orchestration for automated deployment & scaling.", fullDesc: "Kubernetes (K8s) automates containerized application deployment, scaling, and management, making it the standard for cloud-native infrastructure.", websiteUrl: "https://kubernetes.io", officialUrl: "https://kubernetes.io" },
+      { id: 4, name: "GitHub", logoIcon: "fab fa-github", category: "Version Control", shortDesc: "Code hosting platform with version control & collaboration.", fullDesc: "GitHub is the world’s leading AI-powered developer platform, enabling teams to build, ship, and maintain software with Git.", websiteUrl: "https://github.com", officialUrl: "https://github.com" },
+      { id: 5, name: "GitLab", logoIcon: "fab fa-gitlab", category: "Version Control", shortDesc: "DevOps platform with built-in CI/CD and version control.", fullDesc: "GitLab provides a single application for the entire DevOps lifecycle, from planning to monitoring, with integrated CI/CD and security.", websiteUrl: "https://gitlab.com", officialUrl: "https://gitlab.com" },
+      { id: 6, name: "Jira", logoIcon: "fab fa-jira", category: "Agile Tools", shortDesc: "Agile project management for software teams.", fullDesc: "Jira by Atlassian is the #1 agile tool for planning, tracking, and releasing great software, used by teams worldwide.", websiteUrl: "https://atlassian.com/software/jira", officialUrl: "https://atlassian.com/software/jira" },
+      { id: 7, name: "AWS", logoIcon: "fab fa-aws", category: "Cloud", shortDesc: "Comprehensive cloud computing platform.", fullDesc: "Amazon Web Services offers reliable, scalable, and cost-effective cloud infrastructure services, powering DevOps and modern apps.", websiteUrl: "https://aws.amazon.com", officialUrl: "https://aws.amazon.com" },
+      { id: 8, name: "Prometheus", logoIcon: "fas fa-chart-line", category: "Monitoring", shortDesc: "Open-source monitoring & alerting toolkit.", fullDesc: "Prometheus is a powerful time-series database and monitoring system widely used for metrics collection, alerting, and observability.", websiteUrl: "https://prometheus.io", officialUrl: "https://prometheus.io" },
+      { id: 9, name: "Terraform", logoIcon: "fas fa-cloud-upload-alt", category: "Cloud", shortDesc: "Infrastructure as Code (IaC) tool.", fullDesc: "Terraform by HashiCorp lets you define and provision cloud infrastructure using a declarative configuration language.", websiteUrl: "https://terraform.io", officialUrl: "https://terraform.io" },
+      { id: 10, name: "Ansible", logoIcon: "fas fa-cogs", category: "CI/CD", shortDesc: "IT automation and configuration management.", fullDesc: "Ansible is a simple but powerful automation engine that helps with configuration management, application deployment, and orchestration.", websiteUrl: "https://ansible.com", officialUrl: "https://ansible.com" },
+      { id: 11, name: "Trello", logoIcon: "fab fa-trello", category: "Agile Tools", shortDesc: "Visual collaboration and task management.", fullDesc: "Trello uses boards, lists, and cards to help teams organize projects in a flexible, agile-friendly way.", websiteUrl: "https://trello.com", officialUrl: "https://trello.com" },
+      { id: 12, name: "CircleCI", logoIcon: "fas fa-sync-alt", category: "CI/CD", shortDesc: "Continuous integration & delivery platform.", fullDesc: "CircleCI automates builds, tests, and deployments with high performance and seamless GitHub/Bitbucket integration.", websiteUrl: "https://circleci.com", officialUrl: "https://circleci.com" }
+    ];
+
+    // ---------- GLOBAL STATE ----------
+    let currentCategory = "All";
+    let searchQuery = "";
+    let showFavoritesOnly = false;      // flag for 'favorites only' mode (triggered by nav)
+    let favorites = new Set();           // store favorite IDs
+    let lastFilterState = { category: "All", search: "", favoritesOnly: false };  // preserve for back from detail
+    
+    // DOM elements
+    const listView = document.getElementById('listView');
+    const detailView = document.getElementById('detailView');
+    const toolsGrid = document.getElementById('toolsGrid');
+    const categoryContainer = document.getElementById('categoryFiltersContainer');
+    const searchInput = document.getElementById('searchInput');
+    const resultCountSpan = document.getElementById('resultCount');
+    const noResultsDiv = document.getElementById('noResultsMsg');
+    const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+    const homeNavBtn = document.getElementById('homeNavBtn');
+    const favoritesNavBtn = document.getElementById('favoritesNavBtn');
+    const backToListBtn = document.getElementById('backToListBtn');
+    const darkToggle = document.getElementById('darkModeToggle');
+    
+    // load favorites from localStorage
+    function loadFavorites() {
+      const stored = localStorage.getItem('devops_favorites');
+      if (stored) {
+        try {
+          const arr = JSON.parse(stored);
+          favorites = new Set(arr);
+        } catch(e) {}
+      }
+    }
+    function saveFavorites() {
+      localStorage.setItem('devops_favorites', JSON.stringify(Array.from(favorites)));
+    }
+    
+    // toggle favorite
+    function toggleFavorite(toolId, event) {
+      event.stopPropagation();
+      if (favorites.has(toolId)) {
+        favorites.delete(toolId);
+      } else {
+        favorites.add(toolId);
+      }
+      saveFavorites();
+      // re-render current active view
+      if (detailView.classList.contains('hidden')) {
+        renderToolsList();   // refresh list view
+      } else {
+        const currentDetailId = window._currentDetailId;
+        if (currentDetailId) renderDetailView(currentDetailId);
+      }
+    }
+    
+    // get filtered tools (by category, search, favoritesOnly flag)
+    function getFilteredTools() {
+      let filtered = [...toolsData];
+      // category filter (unless 'All')
+      if (currentCategory !== "All") {
+        filtered = filtered.filter(tool => tool.category === currentCategory);
+      }
+      // search filter (by name)
+      if (searchQuery.trim() !== "") {
+        const q = searchQuery.trim().toLowerCase();
+        filtered = filtered.filter(tool => tool.name.toLowerCase().includes(q));
+      }
+      // favorites only mode
+      if (showFavoritesOnly) {
+        filtered = filtered.filter(tool => favorites.has(tool.id));
+      }
+      return filtered;
+    }
+    
+    // update UI counters and no-results
+    function updateCountAndEmptyState(filtered) {
+      resultCountSpan.innerText = filtered.length;
+      if (filtered.length === 0) {
+        noResultsDiv.classList.remove('hidden');
+        toolsGrid.classList.add('hidden');
+      } else {
+        noResultsDiv.classList.add('hidden');
+        toolsGrid.classList.remove('hidden');
+      }
+    }
+    
+    // Render tools list grid
+    function renderToolsList() {
+      const filtered = getFilteredTools();
+      updateCountAndEmptyState(filtered);
+      
+      if (filtered.length === 0) {
+        toolsGrid.innerHTML = '';
+        return;
+      }
+      
+      toolsGrid.innerHTML = filtered.map(tool => `
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-100 dark:border-gray-700 overflow-hidden card-hover transition-all">
+          <div class="p-5">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center gap-3">
+                <i class="${tool.logoIcon} text-3xl text-blue-600 dark:text-blue-400"></i>
+                <h3 class="text-xl font-bold">${tool.name}</h3>
+              </div>
+              <button class="favorite-btn text-2xl focus:outline-none transition-transform hover:scale-110" data-id="${tool.id}">
+                <i class="${favorites.has(tool.id) ? 'fas fa-heart heart-active' : 'far fa-heart heart-inactive'}"></i>
+              </button>
+            </div>
+            <p class="text-gray-600 dark:text-gray-300 text-sm mt-3 leading-relaxed">${tool.shortDesc}</p>
+            <div class="mt-4 flex flex-wrap gap-2 justify-between items-center">
+              <span class="text-xs font-medium bg-gray-100 dark:bg-gray-700 px-2.5 py-1 rounded-full">${tool.category}</span>
+              <div class="flex gap-2">
+                <button class="details-btn text-sm bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition" data-id="${tool.id}"><i class="fas fa-info-circle mr-1"></i>Details</button>
+                <a href="${tool.websiteUrl}" target="_blank" rel="noopener noreferrer" class="text-sm bg-gray-800 dark:bg-gray-700 text-white px-3 py-1.5 rounded-lg hover:bg-gray-900 transition inline-flex items-center gap-1"><i class="fas fa-external-link-alt"></i> Open</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      // attach event listeners to dynamic favorite & detail buttons
+      document.querySelectorAll('.favorite-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = parseInt(btn.dataset.id);
+          toggleFavorite(id, e);
+        });
+      });
+      document.querySelectorAll('.details-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = parseInt(btn.dataset.id);
+          // save current filter state before navigating to detail
+          lastFilterState = {
+            category: currentCategory,
+            search: searchQuery,
+            favoritesOnly: showFavoritesOnly
+          };
+          renderDetailView(id);
+        });
+      });
+    }
+    
+    // DETAIL VIEW render
+    function renderDetailView(toolId) {
+      const tool = toolsData.find(t => t.id === toolId);
+      if (!tool) return;
+      window._currentDetailId = toolId;
+      // hide list, show detail
+      listView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+      
+      const detailContainer = document.getElementById('detailContent');
+      detailContainer.innerHTML = `
+        <div class="flex flex-col md:flex-row gap-8">
+          <div class="flex-shrink-0 flex justify-center">
+            <div class="w-32 h-32 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center">
+              <i class="${tool.logoIcon} text-6xl text-blue-600 dark:text-blue-400"></i>
+            </div>
+          </div>
+          <div class="flex-1">
+            <div class="flex justify-between items-start flex-wrap gap-2">
+              <h2 class="text-3xl font-extrabold">${tool.name}</h2>
+              <button id="detailFavBtn" class="text-3xl transition-transform hover:scale-110 focus:outline-none">
+                <i class="${favorites.has(tool.id) ? 'fas fa-heart heart-active' : 'far fa-heart heart-inactive'}"></i>
+              </button>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-2 items-center">
+              <span class="bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 text-sm font-medium px-3 py-1 rounded-full"><i class="fas fa-tag mr-1"></i>${tool.category}</span>
+              <a href="${tool.websiteUrl}" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 underline text-sm flex items-center gap-1"><i class="fas fa-globe"></i> official website</a>
+            </div>
+            <p class="mt-5 text-gray-700 dark:text-gray-200 leading-relaxed text-lg">${tool.fullDesc}</p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="${tool.websiteUrl}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl transition flex items-center gap-2 font-medium shadow-md"><i class="fas fa-external-link-alt"></i> Open Official Website</a>
+              <button id="detailBackToHome" class="border border-gray-300 dark:border-gray-600 px-6 py-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition"><i class="fas fa-arrow-left"></i> Back to List</button>
+            </div>
+          </div>
+        </div>
+      `;
+      // attach favorite event for detail view
+      const detailFav = document.getElementById('detailFavBtn');
+      if (detailFav) {
+        detailFav.addEventListener('click', (e) => toggleFavorite(tool.id, e));
+      }
+      const detailBackBtn = document.getElementById('detailBackToHome');
+      if (detailBackBtn) {
+        detailBackBtn.addEventListener('click', () => goBackToList());
+      }
+    }
+    
+    // go back to list with saved filter state
+    function goBackToList() {
+      // restore last filter state (category, search, favoritesOnly)
+      currentCategory = lastFilterState.category;
+      searchQuery = lastFilterState.search;
+      showFavoritesOnly = lastFilterState.favoritesOnly;
+      if (searchInput) searchInput.value = searchQuery;
+      updateCategoryActiveUI();
+      // re-render the list
+      listView.classList.remove('hidden');
+      detailView.classList.add('hidden');
+      renderToolsList();
+      // sync active category highlight
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        if (chip.dataset.cat === currentCategory) {
+          chip.classList.add('filter-chip-active');
+          chip.classList.remove('filter-chip-inactive');
+        } else {
+          chip.classList.remove('filter-chip-active');
+          chip.classList.add('filter-chip-inactive');
+        }
+      });
+      // sync favorites mode indicator (optional)
+    }
+    
+    // update category chips highlight
+    function updateCategoryActiveUI() {
+      const chips = document.querySelectorAll('.filter-chip');
+      chips.forEach(chip => {
+        if (chip.dataset.cat === currentCategory) {
+          chip.classList.add('filter-chip-active');
+          chip.classList.remove('filter-chip-inactive');
+        } else {
+          chip.classList.remove('filter-chip-active');
+          chip.classList.add('filter-chip-inactive');
+        }
+      });
+    }
+    
+    // generate category filters from data
+    function buildCategoryFilters() {
+      const categoriesSet = new Set(toolsData.map(t => t.category));
+      const categories = ['All', ...Array.from(categoriesSet).sort()];
+      categoryContainer.innerHTML = '';
+      categories.forEach(cat => {
+        const button = document.createElement('button');
+        button.innerText = cat;
+        button.dataset.cat = cat;
+        button.className = `filter-chip px-4 py-2 rounded-full text-sm font-medium transition-all ${cat === currentCategory ? 'filter-chip-active' : 'filter-chip-inactive'}`;
+        button.addEventListener('click', () => {
+          currentCategory = cat;
+          showFavoritesOnly = false;  // switching category disables favorites-only mode (UX friendly)
+          searchQuery = searchInput.value.trim();
+          updateCategoryActiveUI();
+          renderToolsList();
+        });
+        categoryContainer.appendChild(button);
+      });
+    }
+    
+    // reset all filters
+    function resetFilters() {
+      currentCategory = "All";
+      searchQuery = "";
+      showFavoritesOnly = false;
+      searchInput.value = "";
+      updateCategoryActiveUI();
+      renderToolsList();
+    }
+    
+    // event handlers & init
+    function initEventListeners() {
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        if (showFavoritesOnly === true) {
+          // keep fav mode but apply search
+        } else {
+          // normal
+        }
+        renderToolsList();
+      });
+      clearFiltersBtn.addEventListener('click', () => {
+        resetFilters();
+      });
+      homeNavBtn.addEventListener('click', () => {
+        // return to home: reset all filters, turn off favorites only, show list
+        currentCategory = "All";
+        searchQuery = "";
+        showFavoritesOnly = false;
+        searchInput.value = "";
+        updateCategoryActiveUI();
+        if (!listView.classList.contains('hidden')) {
+          renderToolsList();
+        } else {
+          // if detail visible, go back with reset
+          lastFilterState = { category: "All", search: "", favoritesOnly: false };
+          goBackToList();
+        }
+      });
+      favoritesNavBtn.addEventListener('click', () => {
+        // show only favorites
+        currentCategory = "All";
+        searchQuery = "";
+        showFavoritesOnly = true;
+        searchInput.value = "";
+        updateCategoryActiveUI();
+        if (!listView.classList.contains('hidden')) {
+          renderToolsList();
+        } else {
+          lastFilterState = { category: "All", search: "", favoritesOnly: true };
+          goBackToList();
+        }
+      });
+      backToListBtn.addEventListener('click', () => {
+        goBackToList();
+      });
+    }
+    
+    // DARK MODE
+    function initDarkMode() {
+      const isDark = localStorage.getItem('darkMode') === 'true';
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        document.body.classList.add('dark');
+        document.getElementById('darkIcon')?.classList.remove('fa-moon');
+        document.getElementById('darkIcon')?.classList.add('fa-sun');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.body.classList.remove('dark');
+        document.getElementById('darkIcon')?.classList.add('fa-moon');
+        document.getElementById('darkIcon')?.classList.remove('fa-sun');
+      }
+      darkToggle.addEventListener('click', () => {
+        const isDarkNow = document.documentElement.classList.contains('dark');
+        if (isDarkNow) {
+          document.documentElement.classList.remove('dark');
+          document.body.classList.remove('dark');
+          localStorage.setItem('darkMode', 'false');
+          document.getElementById('darkIcon').classList.add('fa-moon');
+          document.getElementById('darkIcon').classList.remove('fa-sun');
+        } else {
+          document.documentElement.classList.add('dark');
+          document.body.classList.add('dark');
+          localStorage.setItem('darkMode', 'true');
+          document.getElementById('darkIcon').classList.remove('fa-moon');
+          document.getElementById('darkIcon').classList.add('fa-sun');
+        }
+      });
+    }
+    
+    // initial load
+    function init() {
+      loadFavorites();
+      buildCategoryFilters();
+      initEventListeners();
+      initDarkMode();
+      currentCategory = "All";
+      searchQuery = "";
+      showFavoritesOnly = false;
+      renderToolsList();
+    }
+    
+    init();
+  </script>
+</body>
+</html>
